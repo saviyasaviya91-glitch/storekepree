@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stock Keeper — Business Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <span class="loader-icon">📦</span>
+        <span class="loader-brand">Stock Keeper</span>
+      </div>
+      <div class="loader-bar-track"><div class="loader-bar"></div></div>
+      <p class="loader-hint">Connecting to cloud…</p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="brand-icon">📦</span>
+        <div class="brand-text">
+          <span class="brand-name">Stock Keeper</span>
+          <span class="brand-tagline">Business Manager</span>
+        </div>
+      </div>
+      <button class="sidebar-close" id="sidebarClose">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="items">
+        <span class="nav-icon">🗂️</span><span class="nav-label">Item Management</span>
+      </a>
+      <a href="#" class="nav-item" data-page="daily">
+        <span class="nav-icon">📋</span><span class="nav-label">Daily Stock Entry</span>
+      </a>
+      <a href="#" class="nav-item" data-page="expenses">
+        <span class="nav-icon">💸</span><span class="nav-label">Expense Tracker</span>
+      </a>
+      <a href="#" class="nav-item" data-page="inventory">
+        <span class="nav-icon">📦</span><span class="nav-label">Inventory Table</span>
+      </a>
+      <a href="#" class="nav-item" data-page="monthly">
+        <span class="nav-icon">📅</span><span class="nav-label">Monthly Summary</span>
+      </a>
+      <a href="#" class="nav-item" data-page="overview">
+        <span class="nav-icon">🌐</span><span class="nav-label">Business Overview</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="current-date" id="sidebarDate"></div>
+      <div id="syncStatus" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted)">☁️ Cloud sync: connecting…</div>
+    </div>
+  </div>
+
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <div class="main-wrapper" id="mainWrapper">
+
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbarDate"></div>
+      </div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="page-hero">
+        <h1 class="page-title">Good <span id="greeting-time"></span> 👋</h1>
+        <p class="page-subtitle">Here's your business at a glance for today</p>
+      </div>
+
+      <div class="cards-grid" id="dashboardCards">
+        <div class="stat-card" data-color="blue">
+          <div class="stat-icon">🏭</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Produced</div>
+            <div class="stat-value" id="dash-produced">0</div>
+            <div class="stat-sub">items today</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="teal">
+          <div class="stat-icon">🛒</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Sold</div>
+            <div class="stat-value" id="dash-sold">0</div>
+            <div class="stat-sub">items today</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="purple">
+          <div class="stat-icon">📦</div>
+          <div class="stat-body">
+            <div class="stat-label">Remaining Stock</div>
+            <div class="stat-value" id="dash-remaining">0</div>
+            <div class="stat-sub">units in stock</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-body">
+            <div class="stat-label">Daily Income</div>
+            <div class="stat-value" id="dash-income">Rs. 0</div>
+            <div class="stat-sub">total earned</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="red">
+          <div class="stat-icon">💸</div>
+          <div class="stat-body">
+            <div class="stat-label">Daily Expenses</div>
+            <div class="stat-value" id="dash-expenses">Rs. 0</div>
+            <div class="stat-sub">total spent</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="gold">
+          <div class="stat-icon">📈</div>
+          <div class="stat-body">
+            <div class="stat-label">Daily Profit</div>
+            <div class="stat-value" id="dash-profit">Rs. 0</div>
+            <div class="stat-sub">income – expenses</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Weekly Sales & Profit</h3>
+            <span class="chart-badge">Last 7 Days</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="dashboardChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card slim">
+          <div class="chart-header">
+            <h3>Today's History</h3>
+          </div>
+          <div id="dailyHistoryLog" class="history-log">
+            <p class="empty-hint">No entries yet today.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-items">
+      <div class="page-hero">
+        <h1 class="page-title">Item Management</h1>
+        <p class="page-subtitle">Add and manage your products</p>
+      </div>
+
+      <div class="split-layout">
+        <div class="form-card">
+          <h3 class="form-title">➕ Add New Item</h3>
+          <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="itemName" placeholder="e.g. Ice Packet (500g)" />
+          </div>
+          <div class="form-group">
+            <label>Buying Price (Rs.)</label>
+            <input type="number" id="itemBuyPrice" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Selling Price (Rs.)</label>
+            <input type="number" id="itemSellPrice" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <button class="btn-primary" onclick="addItem()">Add Item</button>
+        </div>
+
+        <div class="list-card">
+          <div class="list-header">
+            <h3>Your Items</h3>
+            <input type="text" class="search-input" id="itemSearch" placeholder="🔍 Search items…" oninput="renderItems()" />
+          </div>
+          <div id="itemsList" class="items-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-daily">
+      <div class="page-hero">
+        <h1 class="page-title">Daily Stock Entry</h1>
+        <p class="page-subtitle">Log today's production and sales</p>
+      </div>
+
+      <div class="split-layout">
+        <div class="form-card">
+          <h3 class="form-title">📋 Log Entry</h3>
+          <div class="form-group">
+            <label>Select Item</label>
+            <select id="entryItem">
+              <option value="">— Choose an item —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="entryDate" />
+          </div>
+          <div class="form-group">
+            <label>Produced Quantity</label>
+            <input type="number" id="entryProduced" placeholder="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Sold Quantity</label>
+            <input type="number" id="entrySold" placeholder="0" min="0" />
+          </div>
+          <div class="calc-preview" id="entryPreview">
+            <div class="preview-row"><span>Remaining</span><strong id="prev-remaining">–</strong></div>
+            <div class="preview-row"><span>Income</span><strong id="prev-income">–</strong></div>
+            <div class="preview-row"><span>Item Profit</span><strong id="prev-profit">–</strong></div>
+          </div>
+          <button class="btn-primary" onclick="addDailyEntry()">Save Entry</button>
+        </div>
+
+        <div class="list-card">
+          <div class="list-header">
+            <h3>Today's Entries</h3>
+            <input type="date" id="entryFilterDate" onchange="renderDailyEntries()" />
+          </div>
+          <div id="dailyEntriesList" class="entries-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-expenses">
+      <div class="page-hero">
+        <h1 class="page-title">Expense Tracker</h1>
+        <p class="page-subtitle">Track all your business expenses</p>
+      </div>
+
+      <div class="split-layout">
+        <div class="form-card">
+          <h3 class="form-title">💸 Add Expense</h3>
+          <div class="form-group">
+            <label>Expense Name</label>
+            <input type="text" id="expName" placeholder="e.g. Ice, Transport…" />
+          </div>
+          <div class="form-group">
+            <label>Amount (Rs.)</label>
+            <input type="number" id="expAmount" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="expDate" />
+          </div>
+          <button class="btn-primary" onclick="addExpense()">Add Expense</button>
+        </div>
+
+        <div class="list-card">
+          <div class="list-header">
+            <h3>Expenses</h3>
+            <input type="date" id="expFilterDate" onchange="renderExpenses()" />
+          </div>
+          <div class="total-chip" id="expTotalChip">Total: Rs. 0.00</div>
+          <div id="expensesList" class="entries-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-inventory">
+      <div class="page-hero">
+        <h1 class="page-title">Inventory Table</h1>
+        <p class="page-subtitle">Full view of stock and performance</p>
+      </div>
+
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="invSearch" placeholder="🔍 Search…" oninput="renderInventory()" />
+        <input type="date" id="invDate" onchange="renderInventory()" />
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Produced</th>
+                <th>Sold</th>
+                <th>Remaining</th>
+                <th>Income</th>
+                <th>Profit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+        <div class="table-totals" id="inventoryTotals"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-monthly">
+      <div class="page-hero">
+        <h1 class="page-title">Monthly Summary</h1>
+        <p class="page-subtitle">Complete financial overview by month</p>
+      </div>
+
+      <div class="month-filter" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+        <div>
+          <label>Select Month</label>
+          <input type="month" id="monthPicker" onchange="renderMonthly()" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="exportMonthlyPNG()" style="padding:10px 16px">⬇️ Image (PNG)</button>
+          <button class="btn-primary" onclick="exportMonthlyPDF()" style="padding:10px 16px">📄 PDF</button>
+        </div>
+      </div>
+
+      <div id="monthlyExportArea">
+        <div class="cards-grid three-col">
+          <div class="stat-card" data-color="green">
+            <div class="stat-icon">💰</div>
+            <div class="stat-body">
+              <div class="stat-label">Monthly Income</div>
+              <div class="stat-value" id="month-income">Rs. 0</div>
+            </div>
+          </div>
+          <div class="stat-card" data-color="red">
+            <div class="stat-icon">💸</div>
+            <div class="stat-body">
+              <div class="stat-label">Monthly Expenses</div>
+              <div class="stat-value" id="month-expenses">Rs. 0</div>
+            </div>
+          </div>
+          <div class="stat-card" data-color="gold">
+            <div class="stat-icon">📈</div>
+            <div class="stat-body">
+              <div class="stat-label">Monthly Profit</div>
+              <div class="stat-value" id="month-profit">Rs. 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card full-width">
+          <div class="chart-header">
+            <h3>Daily Breakdown</h3>
+            <span class="chart-badge" id="monthChartLabel">This Month</span>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="table-card" style="margin-top:1.5rem">
+          <h3 style="padding:1.2rem 1.5rem;color:var(--text-primary);font-family:var(--font-head)">Daily Breakdown Table</h3>
+          <div class="table-wrap">
+            <table id="monthlyTable">
+              <thead>
+                <tr><th>Date</th><th>Produced</th><th>Sold</th><th>Income</th><th>Expenses</th><th>Profit</th></tr>
+              </thead>
+              <tbody id="monthlyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-overview">
+      <div class="page-hero">
+        <h1 class="page-title">Business Overview</h1>
+        <p class="page-subtitle">All-time performance of your business</p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="stat-card" data-color="teal">
+          <div class="stat-icon">🛒</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Items Sold</div>
+            <div class="stat-value" id="ov-sold">0</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Income</div>
+            <div class="stat-value" id="ov-income">Rs. 0</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="red">
+          <div class="stat-icon">💸</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value" id="ov-expenses">Rs. 0</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="gold">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-body">
+            <div class="stat-label">Net Profit</div>
+            <div class="stat-value" id="ov-profit">Rs. 0</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="purple">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-body">
+            <div class="stat-label">Best Selling Item</div>
+            <div class="stat-value small" id="ov-best">—</div>
+          </div>
+        </div>
+        <div class="stat-card" data-color="blue">
+          <div class="stat-icon">📅</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Active Days</div>
+            <div class="stat-value" id="ov-days">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card full-width" style="margin-top:1.5rem">
+        <div class="chart-header">
+          <h3>All-Time Daily Income vs Expenses</h3>
+          <span class="chart-badge">Full History</span>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="overviewChart"></canvas>
+        </div>
+      </div>
+
+      <div class="list-card full-width" style="margin-top:1.5rem">
+        <div class="list-header">
+          <h3>📜 Daily History Log</h3>
+          <input type="text" class="search-input" id="histSearch" placeholder="🔍 Search by date…" oninput="renderHistoryLog()" />
+        </div>
+        <div id="historyLogList" class="history-full-log"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="modal-overlay" id="editItemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Item</h3>
+        <button class="modal-close" onclick="closeModal('editItemModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" id="editItemName" />
+      </div>
+      <div class="form-group">
+        <label>Buying Price (Rs.)</label>
+        <input type="number" id="editItemBuy" min="0" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>Selling Price (Rs.)</label>
+        <input type="number" id="editItemSell" min="0" step="0.01" />
+      </div>
+      <input type="hidden" id="editItemId" />
+      <button class="btn-primary" onclick="saveEditItem()">Save Changes</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="editEntryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Stock Entry</h3>
+        <button class="modal-close" onclick="closeModal('editEntryModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Produced Quantity</label>
+        <input type="number" id="editEntryProduced" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Sold Quantity</label>
+        <input type="number" id="editEntrySold" min="0" />
+      </div>
+      <input type="hidden" id="editEntryId" />
+      <button class="btn-primary" onclick="saveEditEntry()">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Firebase (compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfzc4evwa5XrEuleD0MWzazttCMDBl1SQ",
+      authDomain: "store-keeper-5cafc.firebaseapp.com",
+      projectId: "store-keeper-5cafc",
+      storageBucket: "store-keeper-5cafc.firebasestorage.app",
+      messagingSenderId: "20344459186",
+      appId: "1:20344459186:web:c13cb4ffa52ef936735eab",
+      measurementId: "G-FYJYFYGX60"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
